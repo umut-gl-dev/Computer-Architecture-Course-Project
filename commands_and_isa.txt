@@ -1,0 +1,51 @@
+# Simple BMO - Architecture & Commands
+
+## Architecture Overview
+- **Architecture**: 8-bit Data, 8-bit Address (Max 256 Bytes RAM for simplicity)
+- **Registers**: 4 General Purpose Registers (R0, R1, R2, R3) + PC (Program Counter) + IR (Instruction Register) + FLAGS
+- **Instruction Format**: [OpCode: 4 bits] [Operand1: 2 bits] [Operand2: 2 bits] or similar depending on instruction type.
+  
+  **.exe File Format**:
+  - Raw binary machine code.
+  - Loaded directly into RAM starting at address 0 (Simple OS model).
+  - Process Management tracks PID, Name, RAM usage, and Cycle count.
+
+## Instruction Set Architecture (ISA)
+Each instruction is 8 bits long.
+
+| OpCode (Bin) | Mnemonic | Operands | Description |
+|--------------|----------|----------|-------------|
+| 0000 | NOP | - | No Operation |
+| 0001 | LOAD | R, [Addr] | Load value from RAM[Addr] to Register R. Addr is in next byte usually, or immediate? simplified: LOAD R, Imm (4 bits) |
+| 0010 | STORE | R, [Addr] | Store Register R to RAM[Addr] |
+| 0011 | SET | R, Imm | Set Register R to Immediate value (4 bit) |
+| 0100 | ADD | R1, R2 | R1 = R1 + R2 |
+| 0101 | SUB | R1, R2 | R1 = R1 - R2 |
+| 0110 | AND | R1, R2 | R1 = R1 & R2 |
+| 0111 | OR | R1, R2 | R1 = R1 \| R2 |
+| 1000 | XOR | R1, R2 | R1 = R1 ^ R2 |
+| 1001 | NOT | R1 | R1 = ~R1 |
+| 1010 | JMP | Addr | Jump to Address (Absolute) |
+| 1011 | JZ | Addr | Jump if Zero Flag is set |
+| 1100 | JNZ | Addr | Jump if Zero Flag is NOT set |
+| 1101 | IN | R | Input from Console to R |
+| 1110 | OUT | R | Output R to Console |
+| 1111 | HALT | - | Stop execution |
+
+*Note: For simplicity in 8-bit, instructions taking addresses (LOAD/STORE/JMP) will consume 2 bytes: OpCode then Address.*
+
+## OS Console Commands
+The 'OS' runs a loop accepting these text commands when the CPU is not running a program.
+
+- `boot` : Power on and initialize system
+- `load <program_name>` : (Legacy) Load a program code into RAM from Storage
+- `run <program.exe>` : Load and Execute a .exe file as a Process
+- `run` : Start CPU execution of current RAM content
+- `ps` : Show running processes and resource usage
+- `step` : Execute single CPU cycle
+- `status` : Show Registers, Flags, and CPU State
+- `mem <addr>` : Inspect memory at address
+- `disk` : Show stored programs on 'disk'
+- `perf` : Show performance metrics (Instructions per second, Cycle count)
+- `clear` : Clear console
+- `exit` : Quit application
